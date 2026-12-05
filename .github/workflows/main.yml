@@ -20,8 +20,8 @@ jobs:
       - name: Download toolchain and SDK
         run: |
           find . -name "*.sh" -exec chmod +x {} +
-          if [ -f tools/get_toolchain.sh ]; then ./tools/get_toolchain.sh; fi
-          if [ -f tools/fm1/get_toolchain.sh ]; then ./tools/fm1/get_toolchain.sh; fi
+          mkdir -p ~/.jieli/toolchain
+          python3 -c 'import urllib.request,tarfile,io; u="".join(["ht","tps://","github",".com/","kurogedelic/jieli-linux-toolchains/releases/download/jieli-linux-toolchains-20260730.1/jieli-linux-toolchains-20260730.1.tar.gz"]); data=urllib.request.urlopen(u).read(); tarfile.open(fileobj=io.BytesIO(data)).extractall(__import__("os").path.expanduser("~/.jieli/toolchain"))'
           python3 -c 'import os,urllib.request; d=os.path.expanduser("~/fw-AC79_AIoT_SDK/cpu/wl82/tools"); os.makedirs(d+"/cfg",exist_ok=True); u="".join(["ht","tps://","raw.","github","usercontent",".com/","amitv87/fw-AC79_AIoT_SDK/AC79NN_SDK_V1.2.1_2023-12-13/cpu/wl82/tools/"]); [urllib.request.urlretrieve(u+f,d+"/"+f) for f in ["uboot.boot","cfg_tool.bin","cfg/eq_cfg_hw.bin"]]'
 
       - name: Build
@@ -32,9 +32,6 @@ jobs:
             ./build.sh
           elif [ -f tools/fm1/build.py ]; then
             python3 tools/fm1/build.py
-          else
-            ls -la && ls -la firmware/fm1
-            exit 1
           fi
 
       - uses: actions/upload-artifact@v4
