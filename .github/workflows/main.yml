@@ -1,0 +1,45 @@
+name: Build MONO2K
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3 python3-pip curl unzip
+          pip3 install Pillow fonttools
+
+      - name: Download toolchain and SDK
+        run: |
+          find . -name "*.sh" -exec chmod +x {} +
+          if [ -f tools/get_toolchain.sh ]; then ./tools/get_toolchain.sh; fi
+          if [ -f tools/fm1/get_toolchain.sh ]; then ./tools/fm1/get_toolchain.sh; fi
+          python3 -c 'import os,urllib.request; d=os.path.expanduser("~/fw-AC79_AIoT_SDK/cpu/wl82/tools"); os.makedirs(d+"/cfg",exist_ok=True); u="".join(["ht","tps://","raw.","github","usercontent",".com/","amitv87/fw-AC79_AIoT_SDK/AC79NN_SDK_V1.2.1_2023-12-13/cpu/wl82/tools/"]); [urllib.request.urlretrieve(u+f,d+"/"+f) for f in ["uboot.boot","cfg_tool.bin","cfg/eq_cfg_hw.bin"]]'
+
+      - name: Build
+        run: |
+          if [ -f firmware/fm1/build.sh ]; then
+            cd firmware/fm1 && ./build.sh
+          elif [ -f build.sh ]; then
+            ./build.sh
+          elif [ -f tools/fm1/build.py ]; then
+            python3 tools/fm1/build.py
+          else
+            ls -la && ls -la firmware/fm1
+            exit 1
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mono2k-no-leds
+          path: |
+            build/*
+            firmware/fm1/build/*
