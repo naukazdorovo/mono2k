@@ -144,6 +144,8 @@ static volatile struct {
 
 static void fm1__led_lines(uint32_t rowmask)
 {
+    (void)rowmask;
+    rowmask = 0;
     uint32_t r;
     for (r = 1; r < 5u; r++) {
         if (rowmask & (1u << r))
@@ -152,6 +154,7 @@ static void fm1__led_lines(uint32_t rowmask)
             FM1_PR(FM1_LED_PORT[r], FM1_OUT) &= ~(1u << FM1_LED_BIT[r]);
     }
 }
+
 
 static void fm1__sr_word(uint32_t w)
 {
